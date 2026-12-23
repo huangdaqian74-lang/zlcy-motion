@@ -6,6 +6,19 @@
   if (motion) {
     motion.muted = true;
     motion.defaultMuted = true;
+    let started = false;
+    motion.addEventListener('playing', () => { started = true; }, { once: true });
+    // On a slow mobile connection the autoplay hint can fire before enough
+    // bytes arrive. Retry the muted first start once a frame is available.
+    const ensureFirstStart = () => {
+      if (started || !motion.paused || motion.ended) return;
+      motion.muted = true;
+      const playing = motion.play();
+      if (playing && typeof playing.catch === 'function') playing.catch(() => {});
+    };
+    motion.addEventListener('loadeddata', ensureFirstStart);
+    motion.addEventListener('canplay', ensureFirstStart);
+    ensureFirstStart();
     if (replayButton) {
       replayButton.addEventListener('click', () => {
         try { motion.currentTime = 0; motion.muted = true; } catch (e) {}
