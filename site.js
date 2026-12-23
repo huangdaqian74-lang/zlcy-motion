@@ -1,26 +1,18 @@
 (() => {
-  const gif = document.querySelector('[data-gif]');
-  const gifButton = document.querySelector('[data-replay-gif]');
-  if (gif && gifButton) {
-    gifButton.addEventListener('click', () => {
-      const source = gif.dataset.source;
-      gif.src = source + '?restart=' + Date.now();
-      gifButton.classList.add('is-spinning');
-      window.setTimeout(() => gifButton.classList.remove('is-spinning'), 500);
-    });
-  }
-
-  const reel = document.querySelector('[data-reel]');
-  const reelButton = document.querySelector('[data-replay-reel]');
-  if (reel) {
-    reel.muted = true;
-    if (reelButton) {
-      reelButton.addEventListener('click', () => {
-        try { reel.currentTime = 0; reel.muted = true; } catch (e) {}
-        const playing = reel.play();
+  // Every work is a silent H.264 video for smooth mobile playback. The six
+  // GIF originals and the full-size reel are archived privately.
+  const motion = document.querySelector('[data-motion]');
+  const replayButton = document.querySelector('[data-replay]');
+  if (motion) {
+    motion.muted = true;
+    motion.defaultMuted = true;
+    if (replayButton) {
+      replayButton.addEventListener('click', () => {
+        try { motion.currentTime = 0; motion.muted = true; } catch (e) {}
+        const playing = motion.play();
         if (playing && typeof playing.catch === 'function') playing.catch(() => {});
-        reelButton.classList.add('is-spinning');
-        window.setTimeout(() => reelButton.classList.remove('is-spinning'), 500);
+        replayButton.classList.add('is-spinning');
+        window.setTimeout(() => replayButton.classList.remove('is-spinning'), 500);
       });
     }
   }
